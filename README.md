@@ -14,7 +14,7 @@ In this specific configuration, the API contains:
 
 - **an [Azure Network](/apis/networks/definition.yaml) custom resource type.**
 - **Composition:** Configured in [/apis/networks/composition.yaml](/apis/networks/composition.yaml),
-- **Embedded Function:**  The Composition logic is encapuslated within [embedded function](/functions/network/main.k)
+- **Embedded Function:**  The Composition logic is encapsulated within [embedded function](/functions/network/)
 
 ## Testing
 
