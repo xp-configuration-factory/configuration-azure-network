@@ -21,6 +21,7 @@ spec:
             description: NetworkSpec defines the desired state of Network.
             properties:
               parameters:
+                description: Parameters set the ID and region of the network, the address ranges of its virtual network and subnets, and how its Azure resources are managed.
                 properties:
                   id:
                     type: string
@@ -47,7 +48,7 @@ spec:
                           description: Address range (CIDR block) for the database subnet
                         serviceType:
                           type: string
-                          description: Type of database service to use (postgresql or mysql)
+                          description: Database service that the subnet is delegated to, either postgres (PostgreSQL flexible server) or mysql (MySQL flexible server)
                           enum: ["postgres", "mysql"]
                       required:
                       - addressRange
