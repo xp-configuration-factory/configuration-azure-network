@@ -13,6 +13,19 @@ spec:
   versions:
   - name: v1alpha1
     referenceable: true
+    additionalPrinterColumns:
+    - name: ID
+      type: string
+      description: ID of the network, from which the names of its Azure resources are derived
+      jsonPath: .spec.parameters.id
+    - name: REGION
+      type: string
+      description: Azure region of the network
+      jsonPath: .spec.parameters.region
+    - name: ADDRESS-RANGE
+      type: string
+      description: Address range (CIDR block) of the virtual network
+      jsonPath: .spec.parameters.addressRange
     schema:
       openAPIV3Schema:
         description: Network is the Schema for the Network API.
