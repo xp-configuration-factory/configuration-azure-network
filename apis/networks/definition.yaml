@@ -78,6 +78,42 @@ spec:
           status:
             description: NetworkStatus defines the observed state of Network.
             type: object
+            properties:
+              conditions:
+                description: Conditions of the Network, such as Ready and Synced, set by Crossplane.
+                type: array
+                x-kubernetes-list-type: map
+                x-kubernetes-list-map-keys:
+                - type
+                items:
+                  description: A condition of the Network.
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      description: Type of the condition, for example Ready or Synced.
+                    status:
+                      type: string
+                      description: Status of the condition, one of True, False or Unknown.
+                    reason:
+                      type: string
+                      description: Machine-readable reason for the last transition of the condition.
+                    message:
+                      type: string
+                      description: Human-readable details about the last transition of the condition.
+                    lastTransitionTime:
+                      type: string
+                      format: date-time
+                      description: Time the condition last changed from one status to another.
+                    observedGeneration:
+                      type: integer
+                      format: int64
+                      description: Generation of the Network the condition was set for.
+                  required:
+                  - type
+                  - status
+                  - lastTransitionTime
+                  - reason
         required:
         - spec
         type: object
