@@ -1,2 +1,0 @@
-crossplane-function-sdk-python==0.15.1
-pydantic==2.14.4
