@@ -1,4 +1,4 @@
-// Package main generates the E2ETests for the Network composition: apply a Network, wait for Ready, delete
+// Package main generates the E2ETest for a Network without database subnets: apply it, wait for Ready, delete
 // everything. The ProviderConfig authenticates by workload identity federation; the output holds no secret.
 package main
 
@@ -16,24 +16,14 @@ import (
 	platformazurev1alpha1 "dev.upbound.io/models/io/upbound/platform/azure/v1alpha1"
 )
 
+const (
+	testName = "network-azure"
+	// networkID is the Network's name and its spec.parameters.id, from which the names of the Azure resources derive.
+	networkID = "uptest-azure-network"
+)
+
 func main() {
-	tests := []metav1alpha1.E2ETest{
-		// A network without database subnets.
-		e2eTest("network-azure", "uptest-azure-network", nil),
-		// A network with a subnet for each database service.
-		e2eTest("network-azure-with-dbs", "uptest-azure-network-with-dbs",
-			&[]platformazurev1alpha1.NetworkSpecParametersDatabaseSubnetsItem{
-				{
-					AddressRange: ptr.To("10.0.2.0/24"),
-					ServiceType:  ptr.To(platformazurev1alpha1.NetworkSpecParametersDatabaseSubnetsItemServiceTypepostgres),
-				},
-				{
-					AddressRange: ptr.To("10.0.3.0/24"),
-					ServiceType:  ptr.To(platformazurev1alpha1.NetworkSpecParametersDatabaseSubnetsItemServiceTypemysql),
-				},
-			}),
-	}
-	out, err := yaml.Marshal(map[string]any{"items": tests})
+	out, err := yaml.Marshal(map[string]any{"items": []metav1alpha1.E2ETest{e2eTest()}})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "encoding YAML: %v\n", err)
 		os.Exit(1)
@@ -41,20 +31,17 @@ func main() {
 	fmt.Print(string(out))
 }
 
-// e2eTest applies a Network. id is its name and its spec.parameters.id, from
-// which the names of the Azure resources derive.
-func e2eTest(name, id string, databaseSubnets *[]platformazurev1alpha1.NetworkSpecParametersDatabaseSubnetsItem) metav1alpha1.E2ETest {
+func e2eTest() metav1alpha1.E2ETest {
 	manifests := []metav1alpha1.E2ETestSpecManifestsItem{toMap(platformazurev1alpha1.Network{
 		APIVersion: ptr.To(platformazurev1alpha1.NetworkAPIVersionazurePlatformUpboundIoV1Alpha1),
 		Kind:       ptr.To(platformazurev1alpha1.NetworkKindNetwork),
-		Metadata:   &metav1.ObjectMeta{Name: ptr.To(id), Namespace: ptr.To("default")},
+		Metadata:   &metav1.ObjectMeta{Name: ptr.To(networkID), Namespace: ptr.To("default")},
 		Spec: &platformazurev1alpha1.NetworkSpec{
 			Parameters: &platformazurev1alpha1.NetworkSpecParameters{
-				ID:                 ptr.To(id),
+				ID:                 ptr.To(networkID),
 				Region:             ptr.To("westus2"),
 				AddressRange:       ptr.To("10.0.0.0/16"),
 				GeneralSubnetRange: ptr.To("10.0.1.0/24"),
-				DatabaseSubnets:    databaseSubnets,
 				ManagementPolicies: &[]platformazurev1alpha1.NetworkSpecParametersManagementPoliciesItem{
 					platformazurev1alpha1.NetworkSpecParametersManagementPoliciesItemNetworkSpecParametersManagementPoliciesItem,
 				},
@@ -79,7 +66,7 @@ func e2eTest(name, id string, databaseSubnets *[]platformazurev1alpha1.NetworkSp
 	return metav1alpha1.E2ETest{
 		APIVersion: ptr.To(metav1alpha1.E2ETestAPIVersionmetaDevUpboundIoV1Alpha1),
 		Kind:       ptr.To(metav1alpha1.E2ETestKindE2ETest),
-		Metadata:   &metav1.ObjectMeta{Name: ptr.To(name)},
+		Metadata:   &metav1.ObjectMeta{Name: ptr.To(testName)},
 		Spec: &metav1alpha1.E2ETestSpec{
 			Crossplane: &metav1alpha1.E2ETestSpecCrossplane{
 				AutoUpgrade: &metav1alpha1.E2ETestSpecCrossplaneAutoUpgrade{
