@@ -22,7 +22,7 @@ The configuration can be tested using:
 
 - `up composition render --xrd=apis/networks/definition.yaml apis/networks/composition.yaml examples/network-xr.yaml` to render the composition
 - `up test run tests/*` to run composition tests in `tests/test-network/`
-- `up test run tests/* --e2e` to run end-to-end tests in `tests/e2etest-network/`
+- `up test run tests/* --e2e` to run end-to-end tests in `tests/e2etest-network/` and `tests/e2etest-network-with-dbs/`
 
 ## Deployment
 
