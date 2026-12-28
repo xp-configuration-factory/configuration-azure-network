@@ -1,0 +1,9 @@
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: configuration-azure-network
+spec:
+  activate:
+  - resourcegroups.azure.m.upbound.io
+  - subnets.network.azure.m.upbound.io
+  - virtualnetworks.network.azure.m.upbound.io

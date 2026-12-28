@@ -1,5 +1,7 @@
 // Package main generates the E2ETest for a Network without database subnets: apply it, wait for Ready, delete
-// everything. The ProviderConfig authenticates by workload identity federation; the output holds no secret.
+// everything. It runs without the default activation policy, so the Network becomes Ready only if the package activates
+// every managed resource type it composes. The ProviderConfig authenticates by workload identity federation; the output
+// holds no secret.
 package main
 
 import (
@@ -32,6 +34,14 @@ func main() {
 }
 
 func e2eTest() metav1alpha1.E2ETest {
+	// Replaces the control plane's default policy, which activates every type, by one that activates none. The list
+	// can't be empty.
+	initResources := []metav1alpha1.E2ETestSpecInitResourcesItem{{
+		"apiVersion": "apiextensions.crossplane.io/v1alpha1",
+		"kind":       "ManagedResourceActivationPolicy",
+		"metadata":   map[string]any{"name": "default"},
+		"spec":       map[string]any{"activate": []any{""}},
+	}}
 	manifests := []metav1alpha1.E2ETestSpecManifestsItem{toMap(platformazurev1alpha1.Network{
 		APIVersion: ptr.To(platformazurev1alpha1.NetworkAPIVersionazurePlatformUpboundIoV1Alpha1),
 		Kind:       ptr.To(platformazurev1alpha1.NetworkKindNetwork),
@@ -76,6 +86,7 @@ func e2eTest() metav1alpha1.E2ETest {
 				Version: ptr.To("2.5.0-up.2"),
 			},
 			DefaultConditions:     &[]string{"Ready"},
+			InitResources:         &initResources,
 			Manifests:             &manifests,
 			ExtraResources:        &extraResources,
 			SkipDelete:            ptr.To(false),
